@@ -514,10 +514,14 @@
       var t = actx.currentTime + .02 + when;
       var osc = actx.createOscillator();
       var gain = actx.createGain();
+      var attack = .008;
+      var release = Math.min(.05, dur * .3);
+      var hold = Math.max(attack, dur - release);
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(.0001, t);
-      gain.gain.exponentialRampToValueAtTime(vol || .08, t + .015);
+      gain.gain.linearRampToValueAtTime(vol || .08, t + attack);
+      gain.gain.setValueAtTime(vol || .08, t + hold);
       gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
       osc.connect(gain);
       gain.connect(actx.destination);
@@ -528,15 +532,15 @@
 
   function beep(kind) {
     if (kind === 'match') {
-      tone(880, .20, 0, 'triangle', .75);
-      tone(1320, .22, .06, 'triangle', .45);
+      tone(880, .20, 0, 'triangle', .55);
+      tone(1320, .22, .06, 'triangle', .35);
     } else if (kind === 'error') {
-      tone(220, .20, 0, 'square', .40);
+      tone(220, .20, 0, 'square', .30);
     } else if (kind === 'hint') {
-      tone(700, .15, 0, 'triangle', .65);
-      tone(990, .17, .07, 'triangle', .45);
+      tone(700, .15, 0, 'triangle', .50);
+      tone(990, .17, .07, 'triangle', .35);
     } else if (kind === 'win') {
-      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .24, i * .10, 'triangle', .60); });
+      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .24, i * .10, 'triangle', .50); });
     }
   }
 
