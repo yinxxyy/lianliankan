@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#241a4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>连连看</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <main class="app">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-mark">🧩</span>
+        <div class="brand-text">
+          <h1>连连看</h1>
+          <p>经典消除 · 随时开玩</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="音效开关">🔊</button>
+    </header>
+
+    <section class="hud" id="hud">
+      <div class="hud-card"><span class="label">关卡</span><span class="value" id="levelVal">1</span></div>
+      <div class="hud-card"><span class="label">得分</span><span class="value" id="scoreVal">0</span></div>
+      <div class="hud-card"><span class="label">最高</span><span class="value" id="bestVal">0</span></div>
+      <div class="hud-card hud-time">
+        <span class="label">剩余时间</span><span class="value" id="timeVal">180</span>
+        <div class="timebar"><i id="timeBar"></i></div>
+      </div>
+    </section>
+
+    <div class="board-area">
+      <div class="board-shell" id="boardShell">
+        <div class="board-wrap" id="boardWrap">
+          <div class="board" id="board"></div>
+          <svg class="path-layer" id="pathLayer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+
+    <section class="controls" id="controls">
+      <button class="btn" id="hintBtn" type="button"><span class="ico">💡</span><span class="txt">提示 <b id="hintCount">3</b></span></button>
+      <button class="btn" id="shuffleBtn" type="button"><span class="ico">🔀</span><span class="txt">重排 <b id="shuffleCount">2</b></span></button>
+      <button class="btn" id="pauseBtn" type="button"><span class="ico">⏸️</span><span class="txt">暂停</span></button>
+      <button class="btn" id="restartBtn" type="button"><span class="ico">🔄</span><span class="txt">重开</span></button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="overlay" id="overlayStart">
+    <div class="modal">
+      <div class="modal-emoji">🧩</div>
+      <h2>连连看</h2>
+      <p class="modal-desc">点击两个相同图案，若连线<b>转折不超过 2 次</b>，即可消除。</p>
+      <div class="rules">
+        <div><span>💡</span> 提示：找出一组可消除</div>
+        <div><span>🔀</span> 重排：打乱剩余图案</div>
+        <div><span>⏱️</span> 连击越快，得分越高</div>
+      </div>
+      <button class="primary" id="startBtn" type="button">开始游戏</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlayPause" hidden>
+    <div class="modal">
+      <div class="modal-emoji">⏸️</div>
+      <h2>已暂停</h2>
+      <p class="modal-desc">休息一下，回来继续挑战。</p>
+      <button class="primary" id="resumeBtn" type="button">继续游戏</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlayResult" hidden>
+    <div class="modal">
+      <div class="modal-emoji" id="resultEmoji">🎉</div>
+      <h2 id="resultTitle">过关啦！</h2>
+      <p class="modal-desc" id="resultDesc"></p>
+      <button class="primary" id="resultBtn" type="button">下一关</button>
+    </div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>

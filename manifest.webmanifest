@@ -1,0 +1,19 @@
+{
+  "name": "连连看 · 手机休闲版",
+  "short_name": "连连看",
+  "description": "手机上玩的经典连连看小游戏",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140f2e",
+  "theme_color": "#241a4d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
