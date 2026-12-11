@@ -485,11 +485,25 @@
   }
 
   var actx = null;
+  var audioUnlocked = false;
   function ensureAudio() {
     if (!actx) {
       try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
     }
-    if (actx && actx.state === 'suspended') actx.resume();
+    if (!actx) return;
+    if (actx.state === 'suspended') {
+      try { var p = actx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    if (!audioUnlocked) {
+      try {
+        var buf = actx.createBuffer(1, 2, actx.sampleRate);
+        var src = actx.createBufferSource();
+        src.buffer = buf;
+        src.connect(actx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      } catch (e) {}
+    }
   }
 
   function tone(freq, dur, when, type, vol) {
@@ -497,32 +511,32 @@
     ensureAudio();
     if (!actx) return;
     try {
-      var t = actx.currentTime + when;
+      var t = actx.currentTime + .02 + when;
       var osc = actx.createOscillator();
       var gain = actx.createGain();
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(.0001, t);
-      gain.gain.exponentialRampToValueAtTime(vol || .05, t + .01);
+      gain.gain.exponentialRampToValueAtTime(vol || .08, t + .015);
       gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
       osc.connect(gain);
       gain.connect(actx.destination);
       osc.start(t);
-      osc.stop(t + dur + .02);
+      osc.stop(t + dur + .03);
     } catch (e) {}
   }
 
   function beep(kind) {
     if (kind === 'match') {
-      tone(660, .12, 0, 'sine', .06);
-      tone(880, .16, .08, 'sine', .05);
+      tone(880, .20, 0, 'triangle', .75);
+      tone(1320, .22, .06, 'triangle', .45);
     } else if (kind === 'error') {
-      tone(180, .13, 0, 'triangle', .045);
+      tone(220, .20, 0, 'square', .40);
     } else if (kind === 'hint') {
-      tone(520, .08, 0, 'sine', .04);
-      tone(700, .10, .09, 'sine', .04);
+      tone(700, .15, 0, 'triangle', .65);
+      tone(990, .17, .07, 'triangle', .45);
     } else if (kind === 'win') {
-      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .18, i * .09, 'sine', .05); });
+      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .24, i * .10, 'triangle', .60); });
     }
   }
 
@@ -532,7 +546,11 @@
 
   function bind() {
     el.board.addEventListener('click', onBoardClick);
-    el.startBtn.addEventListener('click', function () { ensureAudio(); startLevel(1, false); });
+    el.startBtn.addEventListener('click', function () {
+      ensureAudio();
+      beep('hint');
+      startLevel(1, false);
+    });
     el.resumeBtn.addEventListener('click', resumeGame);
     el.resultBtn.addEventListener('click', function () {
       var action = S.resultAction;
@@ -551,6 +569,11 @@
       el.soundBtn.textContent = S.sound ? '🔊' : '🔇';
       try { localStorage.setItem(STORE.sound, S.sound ? '1' : '0'); } catch (e) {}
       if (S.sound) beep('hint');
+      toast(S.sound ? '音效已开启' : '音效已关闭');
+    });
+
+    ['touchstart', 'pointerdown', 'mousedown'].forEach(function (evt) {
+      document.addEventListener(evt, ensureAudio, { passive: true, capture: true });
     });
 
     window.addEventListener('resize', fitBoard);

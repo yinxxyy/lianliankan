@@ -1,4 +1,4 @@
-var CACHE = 'llk-v1';
+var CACHE = 'llk-v4';
 var ASSETS = ['./', './index.html', './style.css', './game.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (e) {
